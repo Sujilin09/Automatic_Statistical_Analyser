@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <style>
+
+.scroll-box {
+    max-height: 400px;
+    overflow-y: auto;
+    padding: 20px;
+    border: 1px solid #ccc;
+    margin-top: 20px;
+    background: #f9f9f9;
+    position: relative;
+}
+
+.download-container {
+    margin-top: 15px;
+    text-align: right;
+}
+
+.download-btn {
+    padding: 8px 14px;
+    font-size: 14px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: background-color 0.3s;
+}
+
+.download-btn:hover {
+    background-color: #0056b3;
+}
+
+    .table-container {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: right;
+}
+
+th {
+    background-color: #f2f2f2;
+    text-align: center;
+}
+
+
+    
+</style>
+
+</head>
+<body>
+    <h2>Welcome, {{ email }}</h2>
+
+    <form method="POST" action="/dashboard" enctype="multipart/form-data">
+        <label>Upload Dataset (CSV or Excel):</label><br>
+        <input type="file" name="dataset" accept=".csv, .xlsx" required><br><br>
+
+    
+
+        <button type="submit">Upload</button>
+    </form>
+   
+    
+
+    {% if columns %}
+  
+    <hr>
+    <h3>Extracted Columns:</h3>
+    <ul>
+        {% for col in columns %}
+            <li>{{ col }}</li>
+        {% endfor %}
+    </ul>
+        <hr>
+        <form method="POST" action="/analyze" enctype="multipart/form-data">
+            <label>Select Analysis Task:</label><br>
+            <select id="task" name="task" onchange="showInputs()" required>
+                <option value="">--Select--</option>
+                <option value="eda">Exploratory Data Analysis (EDA)</option>
+                <option value="simple_regression">Simple Linear Regression</option>
+                <option value="multiple_regression">Multiple Linear Regression</option>
+                <option value="one_sample_t_test">One Sample t-test</option>
+            </select><br><br>
+
+            <div id="input-fields"></div>
+
+            <input type="hidden" name="columns" value="{{ columns | join(',') }}">
+            <button type="submit">Analyze</button>
+        </form>
+    {% endif %}
+
+<!-- inside dashboard.html -->
+<!-- no extra endif -->
+
+<!-- inside dashboard.html -->
+ 
+<!-- <div id="results-container" style="display: {{ 'block' if summary_table or objective or interpretation or plots or docx_link else 'none' }};"> -->
+{% if summary_table or objective or interpretation or plots or docx_link %}
+<div id="results-container" style="display: block;">
+{% else %}
+<div id="results-container" style="display: none;">
+{% endif %}
+
+    <div class="scroll-box">
+        {% if objective %}
+            <h3>Objective</h3>
+            <p>{{ objective }}</p>
+        {% endif %}
+
+        {% if dataset_description %}
+    <h3>Dataset Description</h3>
+    <div class="table-container">
+        {{ dataset_description | safe }}
+    </div>
+    {% endif %}
+
+
+
+        {% if preprocessing_steps %}
+            <h3>Preprocessing Steps</h3>
+            <p>{{ preprocessing_steps }}</p>
+        {% endif %}
+
+        {% if summary_table %}
+            <h3>Summary</h3>
+            {{ summary_table | safe }}
+        {% endif %}
+
+        {% if interpretation %}
+            <h3>Interpretation</h3>
+            <p>{{ interpretation }}</p>
+        {% endif %}
+
+        {% if plots %}
+            <h3>Visualizations</h3>
+            {% for plot in plots %}
+                <img src="{{ url_for('static', filename='plots/' ~ plot) }}" style="max-width: 100%; margin-bottom: 20px;">
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <!-- Download button OUTSIDE scroll-box -->
+    {% if docx_link %}
+    <div class="download-container">
+        <a href="{{ url_for('static', filename='reports/' ~ docx_link.split('/')[-1]) }}" download class="download-btn">
+            📄 Download Report
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<br><br>
+<a href="{{ url_for('history') }}">View History</a> | 
+<a href="{{ url_for('logout') }}">Logout</a>
+
+{% if columns and column_types %}
+<script>
+    const columnTypes = {{ column_types | tojson }};
+    const columnList = {{ columns | tojson }};
+</script>
+{% endif %}
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+
+</html>

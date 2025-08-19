@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <h2>History for {{ email }}</h2>
+
+    {% if history %}
+        <table border="1" cellpadding="8">
+            <tr>
+                <th>File</th>
+                <th>Analysis Type</th>
+                <th>Timestamp</th>
+            </tr>
+            {% for entry in history %}
+                <tr>
+                    <td>{{ entry.filename }}</td>
+                    <td>{{ entry.analysis_type }}</td>
+                    <td>{{ entry.timestamp }}</td>
+                    <td>
+ 
+    {% if entry.report_path %}
+    <!-- <a href="{{ url_for('static', filename='reports/' ~ entry.report_path) }}" download>Download</a> -->
+     <a href="{{ url_for('static', filename=entry.report_path) }}" download>Download</a>
+
+{% else %}
+    Not Available
+{% endif %}
+
+</td>
+                </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>No history found.</p>
+    {% endif %}
+
+    <br>
+    <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+</body>
+</html>
